@@ -1,0 +1,307 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudentHub | Dashboard</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <span>Student<span class="brand-light">Hub</span></span>
+        </div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <a href="{% url 'student_list' %}" class="nav-link active">
+            <span>▦</span> Dashboard
+        </a>
+
+        {% if request.user.is_superuser %}
+        <a href="{% url 'register_student' %}" class="nav-link">
+            <span>＋</span> Add Student
+        </a>
+        {% endif %}
+
+        <div class="sidebar-bottom">
+
+            <div class="profile">
+                <div class="avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div class="profile-info">
+                    <strong>{{ request.user.username }}</strong>
+
+                    {% if request.user.is_superuser %}
+                    <small>Administrator</small>
+                    {% else %}
+                    <small>Normal User</small>
+                    {% endif %}
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">STUDENT MANAGEMENT SYSTEM</p>
+                <h1>Dashboard</h1>
+            </div>
+
+            <div class="welcome-user">
+                <span class="online-dot"></span>
+                Welcome, <strong>{{ request.user.username }}</strong>
+            </div>
+        </header>
+
+
+        <!-- WELCOME BANNER -->
+        <section class="welcome-banner">
+
+            <div class="banner-content">
+                <span class="banner-tag">WELCOME TO STUDENTHUB</span>
+
+                <h2>Manage Your Students<br>Easily.</h2>
+
+                <p>
+                    Everything you need to manage student records
+                    in one place.
+                </p>
+
+                {% if request.user.is_superuser %}
+                <a href="{% url 'register_student' %}" class="banner-btn">
+                    + Add New Student
+                </a>
+                {% else %}
+                <span class="banner-note">Your Student Dashboard</span>
+                {% endif %}
+            </div>
+
+            <div class="banner-decoration">
+                <div class="decoration-circle">S</div>
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div>
+                        <p>Total Students</p>
+                        <h2>{{ students.count }}</h2>
+                    </div>
+                    <div class="stat-icon blue">♙</div>
+                </div>
+                <small>Registered student accounts</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div>
+                        <p>Student Records</p>
+                        <h2>{{ students.count }}</h2>
+                    </div>
+                    <div class="stat-icon purple">▤</div>
+                </div>
+                <small>Available records</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div>
+                        <p>Account Role</p>
+
+                        {% if request.user.is_superuser %}
+                        <h2>Admin</h2>
+                        {% else %}
+                        <h2>User</h2>
+                        {% endif %}
+                    </div>
+
+                    <div class="stat-icon green">✓</div>
+                </div>
+
+                {% if request.user.is_superuser %}
+                <small>Full management access</small>
+                {% else %}
+                <small>View only access</small>
+                {% endif %}
+            </div>
+
+        </section>
+
+
+        <!-- STUDENT DETAILS -->
+        <section class="table-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-tag">STUDENT DATABASE</span>
+                    <h2>Student Details</h2>
+                    <p>View and manage all registered student records.</p>
+                </div>
+
+                {% if request.user.is_superuser %}
+                <a href="{% url 'register_student' %}" class="add-btn">
+                    + Add Student
+                </a>
+                {% endif %}
+
+            </div>
+
+
+            <!-- SEARCH -->
+            <div class="search-container">
+                <span>⌕</span>
+                <input
+                    type="text"
+                    id="studentSearch"
+                    placeholder="Search by name, email or course..."
+                    onkeyup="searchStudents()"
+                >
+            </div>
+
+
+            <!-- TABLE -->
+            <div class="table-wrapper">
+
+                <table class="student-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>STUDENT NAME</th>
+                            <th>EMAIL ADDRESS</th>
+                            <th>AGE</th>
+                            <th>COURSE</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTableBody">
+
+                        {% for student in students %}
+
+                        <tr>
+                            <td><span class="id-badge">#{{ student.id }}</span></td>
+
+                            <td>
+                                <div class="student-name">
+                                    <div class="table-avatar">
+                                        {{ student.name|first|upper }}
+                                    </div>
+                                    <strong>{{ student.name }}</strong>
+                                </div>
+                            </td>
+
+                            <td>{{ student.email }}</td>
+
+                            <td>{{ student.age }}</td>
+
+                            <td>
+                                <span class="course-badge">
+                                    {{ student.course }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if request.user.is_superuser %}
+
+                                <div class="actions">
+                                    <a href="{% url 'edit_student' student.id %}"
+                                       class="edit-btn">Edit</a>
+
+                                    <a href="{% url 'delete_student' student.id %}"
+                                       class="delete-btn">Delete</a>
+                                </div>
+
+                                {% else %}
+                                <span class="view-badge">View Only</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <div>📚</div>
+                                <strong>No students found</strong>
+                                <p>Student records will appear here.</p>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+            <div class="table-footer">
+                Showing {{ students.count }} student record(s)
+            </div>
+
+        </section>
+
+        <footer>
+            © 2026 StudentHub. Student Management System.
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- SEARCH FUNCTION -->
+<script>
+function searchStudents() {
+
+    const input = document.getElementById("studentSearch");
+    const filter = input.value.toLowerCase();
+
+    const table = document.getElementById("studentTableBody");
+    const rows = table.getElementsByTagName("tr");
+
+    for (let i = 0; i < rows.length; i++) {
+
+        const rowText = rows[i].innerText.toLowerCase();
+
+        if (rowText.includes(filter)) {
+            rows[i].style.display = "";
+        } else {
+            rows[i].style.display = "none";
+        }
+    }
+}
+</script>
+
+</body>
+</html>

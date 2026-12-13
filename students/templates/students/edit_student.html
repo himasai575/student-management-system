@@ -1,0 +1,166 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudentHub | Edit Student</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .form-page {
+            max-width: 850px;
+            margin: 30px auto;
+        }
+
+        .form-card {
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            border: 1px solid #DFEAF5;
+            box-shadow: 0 8px 25px rgba(34,72,115,0.06);
+        }
+
+        .form-heading {
+            margin-bottom: 28px;
+        }
+
+        .form-heading h2 {
+            color: #17365D;
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .form-heading p {
+            color: #8293A8;
+            font-size: 13px;
+        }
+
+        .form-fields p {
+            margin-bottom: 20px;
+        }
+
+        .form-fields label {
+            display: block;
+            color: #31557D;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .form-fields input,
+        .form-fields select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #D8E5F2;
+            border-radius: 8px;
+            background: #F8FBFF;
+            color: #263B53;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .form-fields input:focus,
+        .form-fields select:focus {
+            border-color: #638FC5;
+            background: white;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            margin-top: 25px;
+        }
+
+        .back-btn {
+            padding: 13px 18px;
+            background: #E6F0FC;
+            color: #315F9E;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .errorlist {
+            color: #D34D55;
+            font-size: 12px;
+            margin: 5px 0;
+            list-style: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <span>Student<span class="brand-light">Hub</span></span>
+        </div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <a href="{% url 'student_list' %}" class="nav-link">
+            ▦ &nbsp; Dashboard
+        </a>
+
+        <a href="{% url 'register_student' %}" class="nav-link">
+            ＋ &nbsp; Add Student
+        </a>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Management Panel</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">STUDENT MANAGEMENT</p>
+                <h1>Edit Student</h1>
+            </div>
+        </header>
+
+        <div class="form-page">
+            <div class="form-card">
+
+                <div class="form-heading">
+                    <h2>Update Student Details</h2>
+                    <p>Modify the information and save your changes.</p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="form-fields">
+                        {{ form.as_p }}
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="primary-btn">
+                            Save Changes
+                        </button>
+
+                        <a href="{% url 'student_list' %}" class="back-btn">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+    </main>
+</div>
+
+</body>
+</html>
